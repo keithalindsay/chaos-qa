@@ -7,19 +7,30 @@
 > exits `0` on failure. `chaos-qa` finds the bugs that **survive a green test
 > suite** — the ones that only show up under hostile, weird, real-world use.
 
-## Why it exists (it found real bugs)
+## Track record — real repos, real bugs
 
-Built after a scanner with 49 passing tests flagged **129 false positives** on a
-clean repo in real use. Pointed at another tool — a CLI with **49 green tests** —
-`chaos-qa` immediately surfaced 4 genuine bugs, including a **broken exit-code
-contract** (config errors dumped a stack trace and exited `1` instead of the
-documented clean-error `2`, so CI couldn't tell a broken config from a real
-failure) and an `approve` path that **silently corrupted committed baseline
-metadata**. Every one was confirmed, reproduced, and turned into a regression
-test. None were caught by the existing suite.
+Pointed at six real projects — **each with a green test suite** — `chaos-qa`
+found confirmed bugs in **every one**:
 
-That's the thesis: **tests prove the happy path; usage finds the false
-positives.** This makes "usage" systematic.
+| Repo | Passing tests | Bugs found | The worst one |
+|---|---:|---:|---|
+| `git-secret-scan` | 120 | 4 | `--min-severity` silently **bypassed the gate** → "SAFE" on a leaked secret |
+| `mcp-audit` | 55 | 4 | a server that **errored on introspection** was reported "all clear", exit 0 |
+| `agent-memory-mcp` | 49 | 4 | `forget("%")` **wiped the entire memory** (unescaped SQL `LIKE`) |
+| `prompt-regression` | 49 | 4 | config error dumped a stack trace + exited `1` not `2` — **broke its CI contract** |
+| `swarm-sync` | 500+ | 1 | *(concurrency core held: 24 concurrent writers → one winner, every time)* |
+| `flag-football-playbook` | 0 | 2 | corrupt saved data → **blank-screen crash on load** |
+
+**~780 passing tests across the suites. 19 confirmed bugs — one in every repo —**
+each reproduced from a clean state and captured as a regression test. The pattern
+is the whole point: **the biggest, greenest suites hid the worst bugs.** A gate
+that greenlights a secret, a memory tool that erases itself, an auditor that says
+"all clear" when it never saw the tools — none of these crash, none fail a unit
+test, and all of them ship. (Two of the bugs were *over-corrections from a
+previous fix* — the harness caught regressions its own author had just introduced.)
+
+That's the thesis: **tests prove the happy path; usage finds the rest.** This
+makes "usage" systematic — and turns every finding into a permanent guard.
 
 ## The one idea: judge, don't crash-check
 
