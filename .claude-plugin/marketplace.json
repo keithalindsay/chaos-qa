@@ -1,0 +1,11 @@
+{
+  "name": "chaos-qa",
+  "owner": { "name": "Keith Lindsay" },
+  "plugins": [
+    {
+      "name": "chaos-qa",
+      "source": "./",
+      "description": "Adversarial QA skills — a chaos-qa orchestrator plus chaos-inputs / chaos-invariants / chaos-faults / chaos-dogfood. Break your project on purpose, judge whether the behavior is actually correct, and turn every real bug into a regression test."
+    }
+  ]
+}

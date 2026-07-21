@@ -1,0 +1,6 @@
+{
+  "name": "chaos-qa",
+  "description": "Adversarial QA for Claude Code: break your project, judge correctness (not just crashes), and turn every real bug into a regression test.",
+  "version": "1.0.0",
+  "author": { "name": "Keith Lindsay" }
+}
